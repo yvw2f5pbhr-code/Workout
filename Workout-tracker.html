@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Classic Physique" />
+  <meta name="theme-color" content="#0D0D0D" />
+  <title>Classic Physique Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D0D0D; --bg2: #111111; --bg3: #161616; --border: #1E1E1E;
+      --text: #E8E0D0; --muted: #A09080; --dim: #555; --gold: #C8A97E;
+      --green: #5A9A5A; --green-bg: #0E1A0E; --green-border: #1A3A1A;
+      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Cormorant Garamond', Georgia, serif; overscroll-behavior: none; }
+    input[type=number] { -moz-appearance: textfield; }
+    input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    button { font-family: 'Rajdhani', sans-serif; }
+    .screen { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
+    .screen.active { display: flex; }
+    #home { background: var(--bg); }
+    .home-header { background: linear-gradient(180deg, #1A1208 0%, var(--bg) 100%); padding: calc(var(--safe-top) + 40px) 20px 28px; text-align: center; border-bottom: 1px solid #1A1208; }
+    .home-header .eyebrow { font-family: 'Rajdhani', sans-serif; font-size: 10px; letter-spacing: 5px; color: var(--gold); text-transform: uppercase; margin-bottom: 10px; }
+    .home-header h1 { font-size: 32px; letter-spacing: 3px; text-transform: uppercase; color: #F0E8D8; font-weight: 600; }
+    .home-header .subtitle { font-size: 13px; color: var(--gold); letter-spacing: 5px; font-style: italic; margin-top: 4px; }
+    .history-btn { margin: 12px 16px 4px; background: var(--bg2); border: 1px solid var(--border); color: var(--muted); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; padding: 12px; border-radius: 4px; cursor: pointer; width: calc(100% - 32px); display: block; }
+    .day-cards { padding: 8px 16px 120px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; flex: 1; }
+    .day-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 18px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .day-card .info { flex: 1; }
+    .day-card .day-label { font-family: 'Rajdhani', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+    .day-card .day-name { font-size: 17px; color: #F0E8D8; margin-bottom: 3px; }
+    .day-card .day-meta { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--dim); }
+    .day-card .day-last { font-family: 'Rajdhani', sans-serif; font-size: 10px; color: #444; margin-top: 3px; }
+    .start-btn { padding: 12px 18px; border: none; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; border-radius: 3px; cursor: pointer; color: #0D0D0D; white-space: nowrap; }
+    #workout { background: var(--bg); overflow: hidden; }
+    .workout-topbar { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--border); padding-top: var(--safe-top); }
+    .topbar-inner { display: flex; align-items: center; padding: 12px 16px; gap: 10px; }
+    .back-btn { background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer; padding: 4px; line-height: 1; }
+    .topbar-info { flex: 1; }
+    .topbar-day { font-family: 'Rajdhani', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; }
+    .topbar-name { font-size: 15px; color: #F0E8D8; }
+    .topbar-stats { text-align: right; }
+    .topbar-time { font-family: 'Rajdhani', sans-serif; font-size: 20px; color: var(--gold); font-weight: 600; }
+    .topbar-sets { font-family: 'Rajdhani', sans-serif; font-size: 10px; color: var(--dim); }
+    .progress-bar { height: 3px; background: #1A1A1A; }
+    .progress-fill { height: 100%; transition: width 0.3s ease; }
+    .rest-timer { margin: 10px 16px; background: var(--bg2); border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .rest-label { font-family: 'Rajdhani', sans-serif; font-size: 10px; color: var(--dim); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 2px; }
+    .rest-count { font-family: 'Rajdhani', sans-serif; font-size: 36px; font-weight: 700; line-height: 1; transition: color 0.3s; }
+    .rest-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .rest-progress { width: 80px; height: 4px; background: #222; border-radius: 2px; overflow: hidden; }
+    .rest-progress-fill { height: 100%; transition: width 1s linear; }
+    .skip-btn { background: none; border: 1px solid #333; color: var(--dim); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 6px 12px; border-radius: 3px; cursor: pointer; }
+    .exercises-list { padding: 8px 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; padding-bottom: 100px; }
+    .ex-card { border-radius: 4px; overflow: hidden; transition: all 0.2s; }
+    .ex-header { width: 100%; background: none; border: none; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left; }
+    .ex-header-left { flex: 1; }
+    .ex-num { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--dim); margin-right: 8px; }
+    .ex-name { font-size: 15px; color: #F0E8D8; }
+    .ex-name.done { color: var(--green); }
+    .ex-check { font-size: 13px; margin-left: 4px; }
+    .ex-meta { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--dim); margin-top: 3px; }
+    .ex-chevron { color: var(--dim); font-size: 12px; margin-left: 8px; font-family: 'Rajdhani', sans-serif; }
+    .ex-body { padding: 0 16px 16px; }
+    .ex-notes { font-family: 'Cormorant Garamond', serif; font-size: 13px; color: #7A7060; font-style: italic; line-height: 1.6; border-top: 1px solid #1A1A1A; padding-top: 10px; margin-bottom: 14px; }
+    .sets-header { display: grid; grid-template-columns: 28px 1fr 1fr 48px; gap: 8px; margin-bottom: 6px; }
+    .sets-header span { font-family: 'Rajdhani', sans-serif; font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+    .sets-header span:last-child { text-align: center; }
+    .set-row { display: grid; grid-template-columns: 28px 1fr 1fr 48px; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .set-num { font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600; text-align: center; }
+    .set-input { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 4px; padding: 10px 8px; color: var(--text); font-size: 16px; font-family: 'Cormorant Garamond', serif; width: 100%; outline: none; text-align: center; transition: border-color 0.2s; }
+    .set-input.done-input { background: var(--green-bg); border-color: #2A4A2A; }
+    .set-input:focus { border-color: #444; }
+    .done-circle { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #333; background: none; color: var(--dim); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .done-circle.checked { background: var(--green); border-color: var(--green); color: #0D0D0D; }
+    .finish-bar { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px 16px calc(16px + var(--safe-bottom)); background: linear-gradient(0deg, var(--bg) 80%, transparent); z-index: 40; }
+    .finish-btn { width: 100%; padding: 18px; border: 1px solid #2A2A2A; color: var(--dim); font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; border-radius: 4px; cursor: pointer; transition: all 0.3s; background: #1A1A1A; }
+    .finish-btn.ready { color: #0D0D0D; }
+    #done { background: var(--bg); align-items: center; justify-content: center; text-align: center; padding: 40px 20px; padding-top: calc(var(--safe-top) + 40px); padding-bottom: calc(var(--safe-bottom) + 40px); }
+    .done-emoji { font-size: 56px; margin-bottom: 20px; }
+    .done-eyebrow { font-family: 'Rajdhani', sans-serif; font-size: 10px; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 12px; }
+    .done-title { font-size: 28px; letter-spacing: 2px; text-transform: uppercase; color: #F0E8D8; margin-bottom: 20px; }
+    .done-time { font-family: 'Rajdhani', sans-serif; font-size: 52px; font-weight: 700; margin-bottom: 4px; }
+    .done-time-label { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--dim); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+    .done-sets { font-size: 14px; color: var(--muted); font-style: italic; margin-bottom: 40px; }
+    .done-back { padding: 16px 40px; border: none; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; border-radius: 3px; cursor: pointer; color: #0D0D0D; }
+    #history { background: var(--bg); }
+    .history-topbar { display: flex; align-items: center; padding: 12px 16px; gap: 10px; border-bottom: 1px solid var(--border); padding-top: calc(var(--safe-top) + 12px); }
+    .history-title { font-family: 'Rajdhani', sans-serif; font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
+    .history-list { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; flex: 1; padding-bottom: calc(var(--safe-bottom) + 20px); }
+    .history-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 16px; }
+    .history-card-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .history-card-name { font-size: 16px; color: #F0E8D8; }
+    .history-card-day { font-family: 'Rajdhani', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+    .history-card-date { font-family: 'Rajdhani', sans-serif; font-size: 12px; color: var(--muted); }
+    .history-card-dur { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: var(--dim); margin-top: 2px; }
+    .history-ex { margin-bottom: 8px; }
+    .history-ex-name { font-family: 'Rajdhani', sans-serif; font-size: 11px; color: #888; margin-bottom: 4px; }
+    .history-sets-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .history-set-chip { background: #1A1A1A; border: 1px solid #2A2A2A; border-radius: 3px; padding: 3px 8px; font-family: 'Rajdhani', sans-serif; font-size: 11px; }
+    .empty-state { text-align: center; color: var(--dim); padding: 60px 20px; font-style: italic; font-size: 14px; }
+  </style>
+</head>
+<body>
+<div id="home" class="screen active">
+  <div class="home-header">
+    <div class="eyebrow">Advanced · 5 Day · Recomposition</div>
+    <h1>Classic Physique</h1>
+    <div class="subtitle">Workout Tracker</div>
+  </div>
+  <button class="history-btn" id="historyBtn" style="display:none" onclick="showHistory()">📋 Session History</button>
+  <div class="day-cards" id="dayCards"></div>
+</div>
+<div id="workout" class="screen">
+  <div class="workout-topbar">
+    <div class="topbar-inner">
+      <button class="back-btn" onclick="confirmBack()">←</button>
+      <div class="topbar-info">
+        <div class="topbar-day" id="topbarDay"></div>
+        <div class="topbar-name" id="topbarName"></div>
+      </div>
+      <div class="topbar-stats">
+        <div class="topbar-time" id="topbarTime">0:00</div>
+        <div class="topbar-sets" id="topbarSets">0/0 sets</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div id="restTimerEl" style="display:none" class="rest-timer">
+    <div>
+      <div class="rest-label">Rest Timer</div>
+      <div class="rest-count" id="restCount">0</div>
+    </div>
+    <div class="rest-right">
+      <div class="rest-progress"><div class="rest-progress-fill" id="restProgressFill" style="width:0%"></div></div>
+      <button class="skip-btn" onclick="skipRest()">Skip</button>
+    </div>
+  </div>
+  <div class="exercises-list" id="exercisesList"></div>
+  <div class="finish-bar">
+    <button class="finish-btn" id="finishBtn" onclick="finishWorkout()">Start a set to begin</button>
+  </div>
+</div>
+<div id="done" class="screen">
+  <div class="done-emoji">💪</div>
+  <div class="done-eyebrow" id="doneEyebrow">Session Complete</div>
+  <div class="done-title" id="doneTitle"></div>
+  <div class="done-time" id="doneTime"></div>
+  <div class="done-time-label">Total Time</div>
+  <div class="done-sets" id="doneSets"></div>
+  <button class="done-back" id="doneBack" onclick="showHome()">Back to Program</button>
+</div>
+<div id="history" class="screen">
+  <div class="history-topbar">
+    <button class="back-btn" onclick="showHome()">←</button>
+    <div class="history-title">Session History</div>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+<script>
+const PROGRAM=[{day:1,label:"CHEST & TRICEPS",focus:"Push — Hypertrophy + Strength",color:"#C8A97E",exercises:[{name:"Incline Barbell Press",sets:4,reps:"6–8",rest:90,notes:"Control the eccentric 3 sec. Full stretch at bottom."},{name:"Flat Dumbbell Press",sets:4,reps:"10–12",rest:75,notes:"Elbows at 70°. Squeeze hard at lockout."},{name:"Cable Crossover (Low–High)",sets:3,reps:"12–15",rest:60,notes:"Zane-style peak contraction. Hands cross at top."},{name:"Decline Barbell Press",sets:3,reps:"8–10",rest:75,notes:"Lower chest emphasis. Full stretch, don't lockout at top."},{name:"Close-Grip Bench Press",sets:3,reps:"8–10",rest:75,notes:"Elbows tight to torso. Tricep horseshoe builder."},{name:"Overhead Tricep Ext (EZ)",sets:3,reps:"12–15",rest:60,notes:"Long head stretch at bottom."},{name:"Vacuum Practice",sets:3,reps:"20–30s",rest:30,notes:"Exhale completely first. Contract TVA fully."}]},{day:2,label:"BACK & BICEPS",focus:"Pull — Width + Thickness",color:"#7EB8C8",exercises:[{name:"Weighted Pull-Ups",sets:4,reps:"6–8",rest:90,notes:"Wide grip. Full dead hang. V-taper builder #1."},{name:"Barbell Row (Pendlay)",sets:4,reps:"6–8",rest:90,notes:"Horizontal pull, chest to bar. Thickness and density."},{name:"Seated Cable Row (wide)",sets:3,reps:"10–12",rest:75,notes:"Drive elbows back and wide. Feel the lat spread."},{name:"Single-Arm DB Row",sets:3,reps:"10–12",rest:60,notes:"Full stretch, full contraction. Unilateral balance."},{name:"Straight-Arm Pulldown",sets:3,reps:"12–15",rest:60,notes:"Lat isolation. Think 'put elbows in pockets'."},{name:"Barbell Curl",sets:3,reps:"8–10",rest:75,notes:"Supinate fully at top. No swinging."},{name:"Hammer Curl",sets:3,reps:"10–12",rest:60,notes:"Brachialis builder. Builds arm thickness."},{name:"Incline Dumbbell Curl",sets:2,reps:"12–15",rest:60,notes:"Full stretch on long head. Seated at ~45°."}]},{day:3,label:"LEGS",focus:"Quad + Hamstring + Glute Balance",color:"#A87EC8",exercises:[{name:"Back Squat",sets:4,reps:"6–8",rest:120,notes:"High bar, upright torso. Complete quad development."},{name:"Romanian Deadlift",sets:4,reps:"8–10",rest:90,notes:"Hip hinge, bar stays close. Hamstring stretch is key."},{name:"Belt Squat",sets:3,reps:"10–12",rest:75,notes:"Full depth, upright torso. Zero spinal load."},{name:"Bulgarian Split Squat (DB)",sets:3,reps:"10–12/leg",rest:75,notes:"Rear foot elevated. Upright torso for quad, lean for glute."},{name:"Leg Curl",sets:3,reps:"12–15",rest:60,notes:"Plantarflex at peak. Hamstring isolation for separation."},{name:"Leg Extension",sets:3,reps:"15–20",rest:60,notes:"Slow eccentric. Teardrop builder. Keep hips down."},{name:"Standing Calf Raise",sets:4,reps:"15–20",rest:45,notes:"Full ROM. Pause 1s at stretch."}]},{day:4,label:"SHOULDERS & ABS",focus:"Width + Roundness + Core",color:"#C8C87E",exercises:[{name:"Seated DB Overhead Press",sets:4,reps:"8–10",rest:90,notes:"Slight lean back for upper chest/delt tie-in."},{name:"Barbell Upright Row",sets:3,reps:"10–12",rest:75,notes:"Narrow grip, elbows high. Full delt cap builder."},{name:"Lateral Raise (cable)",sets:4,reps:"15–20",rest:45,notes:"Constant tension. Elbow slightly bent."},{name:"Rear Delt Fly (DB)",sets:3,reps:"15–20",rest:45,notes:"Elbows flared. Pinch shoulder blades at peak."},{name:"Arnold Press",sets:3,reps:"10–12",rest:75,notes:"Rotation recruits all three delt heads."},{name:"Reverse Crunch",sets:4,reps:"15–20",rest:45,notes:"Curl hips off floor at top. Slow eccentric."},{name:"Cable Crunch",sets:3,reps:"15–20",rest:45,notes:"Round spine over, don't just hip hinge."},{name:"Plank + Vacuum Combo",sets:3,reps:"30s / 20s",rest:30,notes:"Transition from plank to standing vacuum."}]},{day:5,label:"ARMS & WEAK POINTS",focus:"Biceps + Triceps + Lagging Areas",color:"#C87E7E",exercises:[{name:"EZ-Bar Curl (21s)",sets:3,reps:"21 reps",rest:90,notes:"7 bottom / 7 top / 7 full ROM."},{name:"Preacher Curl (DB)",sets:3,reps:"10–12",rest:75,notes:"No momentum. Peak contraction hold 1s."},{name:"Cable Curl (supinated)",sets:3,reps:"12–15",rest:60,notes:"Constant tension at bottom position."},{name:"Skull Crushers (EZ-bar)",sets:4,reps:"8–10",rest:75,notes:"Lower to forehead. Long head stretch."},{name:"Pushdown (rope)",sets:3,reps:"12–15",rest:60,notes:"Spread rope at bottom. Full extension."},{name:"Overhead DB Tricep Ext",sets:3,reps:"12–15",rest:60,notes:"One heavy DB. Long head emphasis."},{name:"Weak Point (rotate weekly)",sets:4,reps:"12–20",rest:60,notes:"Rear delts / Calves / Upper chest / Hamstrings / Forearms."}]}];
+let state={screen:'home',activeDay:0,log:[],expandedEx:0,restSeconds:0,restTotal:0,restInterval:null,elapsed:0,elapsedInterval:null,history:JSON.parse(localStorage.getItem('cp_history')||'[]')};
+function fmtTime(s){const m=Math.floor(s/60),sec=s%60;return m>0?`${m}:${String(sec).padStart(2,'0')}`:`${sec}s`}
+function fmtTimeLong(s){const m=Math.floor(s/60),sec=s%60;return`${m}:${String(sec).padStart(2,'0')}`}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');state.screen=id}
+function showHome(){stopTimers();renderHome();showScreen('home')}
+function showHistory(){renderHistory();showScreen('history')}
+function confirmBack(){if(confirm('End this workout? Progress will be saved.')){finishWorkout()}}
+function renderHome(){const cards=document.getElementById('dayCards');cards.innerHTML='';PROGRAM.forEach((d,i)=>{const last=state.history.find(h=>h.day===i);const card=document.createElement('div');card.className='day-card';card.style.borderLeft=`4px solid ${d.color}`;card.innerHTML=`<div class="info"><div class="day-label" style="color:${d.color}">Day ${d.day}</div><div class="day-name">${d.label}</div><div class="day-meta">${d.exercises.length} exercises · ${d.focus}</div>${last?`<div class="day-last">Last: ${last.date} · ${fmtTimeLong(last.duration)}</div>`:''}</div><button class="start-btn" style="background:${d.color}" onclick="startWorkout(${i})">Start →</button>`;cards.appendChild(card)});const hBtn=document.getElementById('historyBtn');if(state.history.length>0){hBtn.style.display='block';hBtn.textContent=`📋 Session History (${state.history.length})`}else{hBtn.style.display='none'}}
+function startWorkout(dayIdx){stopTimers();state.activeDay=dayIdx;const day=PROGRAM[dayIdx];state.log=day.exercises.map(ex=>({sets:Array.from({length:ex.sets},()=>({weight:'',reps:'',done:false}))}));state.expandedEx=0;state.elapsed=0;state.restSeconds=0;state.restTotal=0;document.getElementById('topbarDay').textContent=`Day ${day.day}`;document.getElementById('topbarDay').style.color=day.color;document.getElementById('topbarName').textContent=day.label;document.getElementById('progressFill').style.background=day.color;state.elapsedInterval=setInterval(()=>{state.elapsed++;document.getElementById('topbarTime').textContent=fmtTimeLong(state.elapsed)},1000);renderExercises();updateProgress();showScreen('workout')}
+function renderExercises(){const day=PROGRAM[state.activeDay];const list=document.getElementById('exercisesList');list.innerHTML='';day.exercises.forEach((ex,exIdx)=>{const exLog=state.log[exIdx];const allDone=exLog.sets.every(s=>s.done);const isOpen=state.expandedEx===exIdx;const card=document.createElement('div');card.className='ex-card';card.id=`ex-card-${exIdx}`;card.style.background=allDone?'var(--green-bg)':'var(--bg2)';card.style.border=`1px solid ${allDone?'var(--green-border)':isOpen?day.color+'60':'var(--border)'}`;card.style.borderLeft=`3px solid ${allDone?'var(--green)':isOpen?day.color:'#2A2A2A'}`;let setsHtml=`<div class="sets-header"><span>Set</span><span>Weight</span><span>Reps</span><span style="text-align:center">Done</span></div>`;exLog.sets.forEach((s,si)=>{setsHtml+=`<div class="set-row"><div class="set-num" style="color:${s.done?'var(--green)':'var(--dim)'}">${si+1}</div><input class="set-input ${s.done?'done-input':''}" type="number" inputmode="decimal" placeholder="lbs" value="${s.weight}" onchange="updateSet(${exIdx},${si},'weight',this.value)"/><input class="set-input ${s.done?'done-input':''}" type="number" inputmode="numeric" placeholder="${ex.reps.replace('–','-')}" value="${s.reps}" onchange="updateSet(${exIdx},${si},'reps',this.value)"/><button class="done-circle ${s.done?'checked':''}" onclick="toggleDone(${exIdx},${si})">✓</button></div>`});card.innerHTML=`<button class="ex-header" onclick="toggleEx(${exIdx})"><div class="ex-header-left"><div><span class="ex-num">0${exIdx+1}</span><span class="ex-name ${allDone?'done':''}">${ex.name}</span>${allDone?'<span class="ex-check">✓</span>':''}</div><div class="ex-meta">${ex.sets} sets · ${ex.reps} reps · ${fmtTime(ex.rest)} rest</div></div><span class="ex-chevron">${isOpen?'▲':'▼'}</span></button>${isOpen?`<div class="ex-body"><div class="ex-notes">${ex.notes}</div>${setsHtml}</div>`:''}`;list.appendChild(card)})}
+function toggleEx(exIdx){state.expandedEx=state.expandedEx===exIdx?-1:exIdx;renderExercises();if(state.expandedEx>=0){setTimeout(()=>{const card=document.getElementById(`ex-card-${exIdx}`);if(card)card.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}}
+function updateSet(exIdx,setIdx,field,value){state.log[exIdx].sets[setIdx][field]=value}
+function toggleDone(exIdx,setIdx){const s=state.log[exIdx].sets[setIdx];s.done=!s.done;if(s.done){const ex=PROGRAM[state.activeDay].exercises[exIdx];startRest(ex.rest);const allDone=state.log[exIdx].sets.every(s=>s.done);if(allDone&&exIdx<PROGRAM[state.activeDay].exercises.length-1){setTimeout(()=>{state.expandedEx=exIdx+1;renderExercises()},250);updateProgress();return}}else{stopRest()}renderExercises();updateProgress()}
+function updateProgress(){const day=PROGRAM[state.activeDay];const total=state.log.reduce((a,ex)=>a+ex.sets.length,0);const done=state.log.reduce((a,ex)=>a+ex.sets.filter(s=>s.done).length,0);const pct=total>0?done/total:0;document.getElementById('progressFill').style.width=`${pct*100}%`;document.getElementById('topbarSets').textContent=`${done}/${total} sets`;const btn=document.getElementById('finishBtn');if(done===0){btn.textContent='Start a set to begin';btn.className='finish-btn';btn.style.background='#1A1A1A';btn.style.borderColor='#2A2A2A';btn.style.color='var(--dim)'}else if(pct===1){btn.textContent='Finish Workout ✓';btn.className='finish-btn ready';btn.style.background=day.color;btn.style.borderColor=day.color;btn.style.color='#0D0D0D'}else{btn.textContent=`Finish Early (${Math.round(pct*100)}%)`;btn.className='finish-btn';btn.style.background='#1A1A1A';btn.style.borderColor='#444';btn.style.color='var(--muted)'}}
+function startRest(seconds){stopRest();state.restSeconds=seconds;state.restTotal=seconds;const day=PROGRAM[state.activeDay];const el=document.getElementById('restTimerEl');const countEl=document.getElementById('restCount');const fillEl=document.getElementById('restProgressFill');el.style.display='flex';el.style.borderColor=day.color+'40';fillEl.style.background=day.color;function tick(){if(state.restSeconds<=0){stopRest();return}countEl.textContent=fmtTime(state.restSeconds);countEl.style.color=state.restSeconds<=10?'#C87E7E':day.color;const pct=(1-state.restSeconds/state.restTotal)*100;fillEl.style.width=`${pct}%`;state.restSeconds--;state.restInterval=setTimeout(tick,1000)}tick()}
+function stopRest(){clearTimeout(state.restInterval);state.restInterval=null;document.getElementById('restTimerEl').style.display='none'}
+function skipRest(){stopRest()}
+function finishWorkout(){stopTimers();const day=PROGRAM[state.activeDay];const total=state.log.reduce((a,ex)=>a+ex.sets.length,0);const done=state.log.reduce((a,ex)=>a+ex.sets.filter(s=>s.done).length,0);const entry={id:Date.now(),day:state.activeDay,label:day.label,color:day.color,date:new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),duration:state.elapsed,log:state.log.map((ex,i)=>({name:PROGRAM[state.activeDay].exercises[i].name,sets:ex.sets}))};state.history.unshift(entry);localStorage.setItem('cp_history',JSON.stringify(state.history));document.getElementById('doneEyebrow').style.color=day.color;document.getElementById('doneTitle').textContent=day.label;document.getElementById('doneTime').textContent=fmtTimeLong(state.elapsed);document.getElementById('doneTime').style.color=day.color;document.getElementById('doneSets').textContent=`${done} sets completed`;document.getElementById('doneBack').style.background=day.color;showScreen('done')}
+function stopTimers(){clearInterval(state.elapsedInterval);clearTimeout(state.restInterval);state.elapsedInterval=null;state.restInterval=null}
+function renderHistory(){const list=document.getElementById('historyList');if(state.history.length===0){list.innerHTML='<div class="empty-state">No sessions logged yet.<br>Complete a workout to see your history.</div>';return}list.innerHTML='';state.history.forEach(entry=>{const card=document.createElement('div');card.className='history-card';card.style.borderLeft=`4px solid ${entry.color}`;const exHtml=entry.log.map(ex=>{const chips=ex.sets.filter(s=>s.done).map(s=>`<div class="history-set-chip" style="color:${s.weight?entry.color:'#555'}">${s.weight?`${s.weight}×${s.reps||'?'}`:'✓'}</div>`).join('');if(!chips)return'';return`<div class="history-ex"><div class="history-ex-name">${ex.name}</div><div class="history-sets-row">${chips}</div></div>`}).filter(Boolean).join('');card.innerHTML=`<div class="history-card-header"><div><div class="history-card-day" style="color:${entry.color}">Day ${entry.day+1}</div><div class="history-card-name">${entry.label}</div></div><div style="text-align:right"><div class="history-card-date">${entry.date}</div><div class="history-card-dur">⏱ ${fmtTimeLong(entry.duration)}</div></div></div>${exHtml}`;list.appendChild(card)})}
+renderHome();
+</script>
+</body>
+</html>
